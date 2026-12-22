@@ -19,9 +19,9 @@ MODELS=(
 )
 FAILED=()
 
-log()  { printf '\\n[%s] %s\\n' "$(date '+%F %T')" "$*"; }
-warn() { printf '\\n[WARNING] %s\\n' "$*" >&2; }
-die()  { printf '\\n[ERROR] %s\\n' "$*" >&2; exit 1; }
+log()  { printf '\n[%s] %s\n' "$(date '+%F %T')" "$*"; }
+warn() { printf '\n[WARNING] %s\n' "$*" >&2; }
+die()  { printf '\n[ERROR] %s\n' "$*" >&2; exit 1; }
 
 if [[ "$EUID" -eq 0 ]]; then SUDO=(); else
   command -v sudo >/dev/null 2>&1 || die "sudo is required."
@@ -82,7 +82,7 @@ free -h || true
 
 if ((${#FAILED[@]})); then
   warn "Failed model pulls:"
-  printf ' - %s\\n' "${FAILED[@]}"
+  printf ' - %s\n' "${FAILED[@]}"
   exit 2
 fi
 log "All requested model pulls completed."
