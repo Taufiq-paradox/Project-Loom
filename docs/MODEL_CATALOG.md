@@ -1,4 +1,4 @@
-# Model catalog
+# Project Loom — model catalogue
 
 This catalogue is organised in two layers:
 

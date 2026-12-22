@@ -1,87 +1,105 @@
-# Local AI Workstation
+# Project Loom
 
-A local AI environment built around Ollama, with a curated model collection and three task-focused model profiles.
+**A private AI workstation running on your own computer with Ollama and Open WebUI, where specialised models handle engineering and maths, coding, and research and documents from one place.**
 
-## System requirements
+Project Loom brings a curated collection of local language, OCR, and embedding models together behind one interface. It is designed for offline-capable, locally processed work after the models and required container images have been downloaded. No cloud model API is required for the core setup.
 
-These are general planning guidelines for running this model collection. Actual performance depends on model quantization, context length, operating-system overhead, and GPU offloading.
+> **Project status:** The model inventory, runtime installer, Open WebUI deployment, health check, backup helper, and profile definitions are included. The three profiles are documented and selectable as model groups, but automatic conversation-level profile locking is not implemented by stock Open WebUI. See [Profiles and conversation workflow](docs/PROFILES.md).
 
-### Minimum requirements
+## At a glance
 
-| Component | Minimum |
-|---|---|
-| CPU | Modern 6-core x86-64 processor with AVX2 support |
-| RAM | 32 GB |
-| GPU | NVIDIA GPU with 6 GB VRAM, or CPU-only inference |
-| Storage | 250 GB free SSD space |
-| OS | 64-bit Linux; Debian 12/13 or compatible distribution |
-| Network | Broadband connection for initial model downloads |
-
-Minimum requirements target single-model-at-a-time use. Larger models may run slowly, require CPU/RAM offloading, or need shorter context lengths.
-
-### Recommended requirements
-
-| Component | Recommended |
-|---|---|
-| CPU | Modern 8-core or better processor |
-| RAM | 64 GB or more |
-| GPU | NVIDIA GPU with 16–24 GB VRAM or more |
-| Storage | 500 GB or more free NVMe SSD space |
-| OS | Current 64-bit Linux distribution with up-to-date GPU drivers |
-| Network | Stable broadband connection for downloads and updates |
-
-More RAM and VRAM improve the ability to run larger models, use longer context windows, and reduce CPU offloading. Storage capacity alone does not make a model fit in memory.
-
-### Initial deployment target
-
-The project was initially planned around an HP Victus 15-fa2701wm with an Intel Core i5-13420H, NVIDIA RTX 4050 Laptop GPU (6 GB VRAM), 32 GB DDR4-3200 RAM, and approximately 400 GB available SSD space. This is an example minimum-tier deployment target, not the recommended hardware configuration.
+- **Runtime:** Ollama
+- **Interface:** Open WebUI (Docker Compose)
+- **Profiles:** Academic / Engineering / Mathematics; Programming / Coding / Development; Research / Reasoning / Document Production
+- **Models:** 10 unique model tags across the three profiles
+- **Target OS:** 64-bit Linux; the reference machine uses Cutefish OS 1.0 based on Debian 13 Trixie
 
 ## Quick start
 
-```zsh
-chmod +x scripts/install-models.sh
+### 1. Prerequisites
+
+Install Docker Engine with the Compose plugin, `curl`, and the NVIDIA driver if GPU acceleration is desired. Confirm Docker works for your user. The Ollama installer may require `sudo`.
+
+### 2. Install Ollama and pull the model collection
+
+```bash
+chmod +x scripts/*.sh
 ./scripts/install-models.sh
 ```
 
-The installer is written in Bash (`#!/usr/bin/env bash`) but can be launched directly from Zsh. Do not `source` it.
+The installer installs Ollama if needed, applies conservative systemd service defaults when a systemd-managed service is present, and pulls the ten model tags sequentially. Downloads are large; see [hardware and runtime](docs/HARDWARE_AND_RUNTIME.md) before starting.
 
-## What it does
+### 3. Start Open WebUI
 
-- Installs Ollama if it is not already installed, using the official installer.
-- If a systemd-managed Ollama service exists, configures conservative single-model loading defaults.
-- Pulls the nine unique models used by the three profiles.
-- Prints the installed model inventory and basic hardware diagnostics.
+```bash
+docker compose up -d
+```
 
-It does not install Open WebUI or implement persistent conversation profiles. See `docs/PROFILES.md`.
+Open `http://127.0.0.1:3000` in your browser and create the first administrator account. The Compose service uses host networking so Open WebUI can reach the Ollama service at `127.0.0.1:11434` without exposing Ollama on the LAN.
 
-## Runtime guidance
+To inspect the service:
 
-- Keep one large model loaded at a time.
-- Start large models with a 2K–4K context and increase only after testing memory use and stability.
-- Avoid concurrent inference with multiple large models on systems with limited RAM.
-- Advertised context windows describe model capability; they do not guarantee that a computer can run at that context length.
-- Expect CPU/RAM offloading when model weights exceed available VRAM.
+```bash
+docker compose ps
+docker compose logs -f open-webui
+```
 
-The installer sets `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1`, and `OLLAMA_KEEP_ALIVE=5m`. It does not set a global context length or expose Ollama to the network.
+### 4. Verify the installation
 
-The full model collection is expected to require roughly 120 GB of downloads, depending on exact tags and quantizations. Keep additional free space for updates, temporary files, and other applications.
+```bash
+./scripts/health-check.sh
+```
 
-## Project documentation
+### 5. Configure your workflow
 
-- `docs/HARDWARE_AND_RUNTIME.md` — hardware considerations and runtime configuration
-- `docs/MODEL_CATALOG.md` — model list and intended roles
-- `docs/PROFILES.md` — the three model combinations and conversation-level profile design
+Read [profiles and conversation workflow](docs/PROFILES.md) and [model catalogue](docs/MODEL_CATALOG.md). Use Open WebUI model access and workspace controls to organise the profile models. The `config/profiles.yaml` file is the canonical project-side profile inventory; stock Open WebUI does not automatically consume it.
 
-## Repository layout
+## Hardware expectations
+
+The reference laptop has an Intel Core i5-13420H, NVIDIA RTX 4050 Laptop GPU with 6 GB VRAM, 32 GB DDR4 RAM, and about 400 GB of available SSD space. This is a constrained setup for the larger models: expect CPU/RAM offloading and slower inference. Use one large model at a time and begin with a 2K–4K context. The full collection is expected to use roughly 120 GB or more, depending on actual model package sizes and quantisations.
+
+See [hardware and runtime](docs/HARDWARE_AND_RUNTIME.md) for details and safety notes.
+
+## Project structure
 
 ```text
-.
+Project-Loom/
 ├── README.md
+├── compose.yaml
+├── .env.example
 ├── .gitignore
+├── config/
+│   └── profiles.yaml
 ├── docs/
 │   ├── HARDWARE_AND_RUNTIME.md
 │   ├── MODEL_CATALOG.md
-│   └── PROFILES.md
+│   ├── PROFILES.md
+│   ├── SETUP_AND_OPERATIONS.md
+│   └── SECURITY.md
 └── scripts/
-    └── install-models.sh
+    ├── install-models.sh
+    ├── health-check.sh
+    └── backup-open-webui.sh
 ```
+
+## Operations
+
+- Start: `docker compose up -d`
+- Stop: `docker compose down` (keeps the named data volume)
+- Update Open WebUI: `docker compose pull && docker compose up -d`
+- View logs: `docker compose logs -f open-webui`
+- Check services: `./scripts/health-check.sh`
+- Back up Open WebUI data: `./scripts/backup-open-webui.sh`
+
+For full procedures, see [setup and operations](docs/SETUP_AND_OPERATIONS.md).
+
+## Limitations
+
+- Ollama and Open WebUI are separate services. This repository does not patch either upstream project.
+- The profile manifest is documentation/configuration data; it is not a live Open WebUI plugin.
+- `nomic-embed-text:latest` is an embedding model, not a chat model. `glm-ocr:latest` is an OCR model and may require a compatible image/document workflow.
+- Model tags and package sizes can change. If a pull fails, check the current Ollama library and update the manifest and installer together.
+
+## License
+
+No license has been selected for this repository. Until one is added, treat the project files as all-rights-reserved and do not assume permission to redistribute them.
