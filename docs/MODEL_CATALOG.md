@@ -1,50 +1,46 @@
 # Model catalog
 
-This catalog describes each model's **distinct responsibility within each profile**. A model can appear in more than one profile, but its job is intentionally different depending on the workflow. Shared models are installed once and reused.
+This catalogue separates each model's **general role** (what it is broadly useful for) from its **unique role in each profile** (the specific responsibility it receives in that combination). A model can therefore have the same general capability but a different assigned job depending on the selected profile.
 
 ## Profile 1 — Academic, Engineering and Mathematics
 
-| Ollama tag | Unique role in this profile |
-|---|---|
-| `gemma4:26b` | **Primary engineering tutor.** Develops step-by-step explanations, connects theory to mechatronics applications, and works through technical problems. |
-| `gpt-oss:20b` | **Independent mathematical verifier.** Checks derivations, assumptions, calculations and alternative solution paths rather than simply repeating the primary model's explanation. |
-| `llama3.1:8b` | **Concept simplifier and answer reviewer.** Re-explains difficult ideas in simpler language and checks whether an explanation is clear and internally consistent. |
-| `glm-ocr:latest` | **Source-page reader.** Extracts text, equations, tables and diagram content from scanned notes, textbook pages and photographed question sheets. |
-| `nomic-embed-text:latest` | **Academic knowledge retrieval.** Creates embeddings for course materials and notes so a retrieval system can find relevant passages. It is an embedding model, not a chat assistant. |
-| `qwen3:8b` | **Prompt architect for academic tasks.** Converts a learning objective or engineering question into a precise prompt with assumptions, required derivation steps, notation, constraints and expected answer format. |
+| Model | General role | Unique role in this combination |
+|---|---|---|
+| `gemma4:26b` | General-purpose reasoning, explanation and multimodal assistance | **Primary engineering tutor:** teaches mechatronics and engineering concepts, develops step-by-step derivations, and works through technical problems. |
+| `gpt-oss:20b` | Analytical reasoning, structured problem-solving and verification | **Independent mathematics verifier:** checks derivations, equations, assumptions and numerical reasoning produced by the primary tutor. |
+| `llama3.1:8b` | Lightweight text generation, summarisation and review | **Alternative explainer:** gives a simpler second explanation, identifies unclear teaching passages and reviews answers for readability. |
+| `glm-ocr:latest` | Optical character recognition and document visual-text extraction | **Academic source digitiser:** extracts text, equations, tables and diagram labels from scanned textbooks, lecture notes and question papers. |
+| `nomic-embed-text:latest` | Text embeddings for semantic search and retrieval | **Course-material retriever:** supports retrieval-augmented search across textbooks, notes, syllabi and question banks. |
+| `qwen3:8b` | Instruction following, prompt drafting and prompt refinement | **Engineering prompt architect:** converts academic or engineering tasks into precise prompts with required givens, assumptions, derivation steps, units and answer formats. |
 
 ## Profile 2 — Programming, Coding and Development
 
-| Ollama tag | Unique role in this profile |
-|---|---|
-| `glm-4.7-flash` | **Primary coding agent.** Handles implementation, debugging, tool-oriented coding workflows and iterative development tasks. |
-| `qwen3.6:35b-a3b` | **Advanced codebase analyst.** Tackles complex architecture questions, multi-file reasoning, repository-wide changes and difficult debugging cases. |
-| `llama3.1:8b` | **Independent code reviewer.** Reviews proposed changes for readability, likely bugs, edge cases and simpler alternatives. |
-| `qwen3:8b` | **Prompt architect for software tasks.** Turns feature requests and bug reports into reproducible coding prompts with environment details, acceptance criteria, constraints, test expectations and clear deliverables. |
+| Model | General role | Unique role in this combination |
+|---|---|---|
+| `glm-4.7-flash` | Agentic reasoning, coding and tool-oriented task execution | **Primary software developer:** handles implementation, debugging, iterative coding tasks and development workflows. |
+| `qwen3.6:35b-a3b` | Advanced code reasoning, complex instruction handling and large-task analysis | **Architecture and repository analyst:** handles difficult algorithm design, multi-file codebase analysis, refactoring plans and complex technical decisions. |
+| `llama3.1:8b` | Lightweight text generation, summarisation and review | **Independent code reviewer:** performs a second-pass review for bugs, readability, maintainability and likely edge cases. |
+| `qwen3:8b` | Instruction following, prompt drafting and prompt refinement | **Coding prompt architect:** turns software requirements into implementation-ready prompts with language, framework, interfaces, constraints, tests and acceptance criteria. |
 
 ## Profile 3 — Research, Reasoning and Document Production
 
-| Ollama tag | Unique role in this profile |
-|---|---|
-| `gemma4:31b` | **Primary long-form author.** Produces structured research synthesis, detailed explanations and polished first drafts of reports and technical documents. |
-| `gpt-oss:20b` | **Analytical critic and reasoning auditor.** Challenges claims, checks argument structure, identifies unsupported conclusions and tests the strength of the reasoning. |
-| `qwen3.6:27b` | **Research synthesiser and technical drafter.** Organises source material, compares viewpoints and develops alternative technical explanations or document drafts. |
-| `llama3.1:8b` | **Editorial reviewer.** Performs a separate pass for clarity, consistency, concision, grammar and summarisation. |
-| `nomic-embed-text:latest` | **Research-library retrieval.** Indexes papers, books and notes for semantic search and retrieval-augmented generation (RAG). It does not generate prose. |
-| `qwen3:8b` | **Prompt architect for research and documents.** Builds research prompts with scope, source requirements, research questions, evidence standards, citation expectations, synthesis structure and output specifications. |
+| Model | General role | Unique role in this combination |
+|---|---|---|
+| `gemma4:31b` | General-purpose long-form reasoning, writing and synthesis | **Lead research writer:** develops detailed research explanations, organises evidence and produces the first complete draft of technical documents. |
+| `gpt-oss:20b` | Analytical reasoning, structured problem-solving and verification | **Research reasoning auditor:** challenges assumptions, checks argument consistency and identifies unsupported conclusions or gaps in analysis. |
+| `qwen3.6:27b` | Technical reasoning, synthesis and structured drafting | **Research synthesiser:** compares sources and viewpoints, organises findings into coherent themes, and prepares alternative technical drafts. |
+| `llama3.1:8b` | Lightweight text generation, summarisation and review | **Editorial quality reviewer:** checks clarity, structure, repetition, grammar and consistency, and produces concise summaries. |
+| `nomic-embed-text:latest` | Text embeddings for semantic search and retrieval | **Research-library retriever:** supports semantic discovery and retrieval across papers, reports, books and the user's research archive. |
+| `qwen3:8b` | Instruction following, prompt drafting and prompt refinement | **Research and document prompt architect:** creates structured prompts for literature reviews, source comparison, synthesis, report writing and document formatting. |
 
-## Shared-model role distinctions
+## Shared-model policy
 
-- `qwen3:8b` is the dedicated prompt-generation model in all three profiles. Its prompt templates and constraints should change with the selected profile; it should not simply produce the same generic prompt for every task.
-- `llama3.1:8b` acts as a simplifier/reviewer in academic work, a code reviewer in development, and an editor in document production.
-- `gpt-oss:20b` is used for independent mathematical checking in Profile 1 and critical reasoning/auditing in Profile 3.
-- `nomic-embed-text:latest` is used only where document retrieval is useful. It generates embeddings, not chat responses.
+Models appearing in multiple profiles are installed once and reused. Their general capabilities remain the same, while their profile-specific responsibilities change with the selected combination. In particular, `llama3.1:8b`, `gpt-oss:20b`, `nomic-embed-text:latest` and `qwen3:8b` have different assigned jobs depending on the profile.
 
-## Model and hardware notes
+## Hardware and model-use notes
 
-- Ten unique model tags are listed across the three profiles. Shared models should be pulled once, not duplicated per profile.
-- `nomic-embed-text` is the standard embedding model, not a MoE chat model.
-- Gemma 4 26B is an MoE model; Gemma 4 31B is dense.
-- Qwen 35B-A3B was retained for advanced coding capability despite exceeding the earlier preferred inactive-parameter ceiling.
-- The model tags and available quantizations can change. Verify current availability in the Ollama model library if a pull fails.
-- The prompt-generation model is a proposed addition to the collection; ensure the `qwen3:8b` tag is available in the Ollama library before relying on the installer entry.
+- `nomic-embed-text:latest` is an embedding model for retrieval, not a conversational chat model.
+- `glm-ocr:latest` is a specialised OCR model, not a general-purpose tutor.
+- `gemma4:26b` is the MoE model in the Gemma pair; `gemma4:31b` is dense.
+- The larger models may need CPU/RAM offloading and short context lengths on systems with limited VRAM.
+- Model tags, quantisations and package sizes can change. Check the current Ollama library if a pull fails.
