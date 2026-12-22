@@ -16,6 +16,7 @@ MODELS=(
   "qwen3.6:35b-a3b"
   "gemma4:31b"
   "qwen3.6:27b"
+  "qwen3:8b"
 )
 FAILED=()
 
