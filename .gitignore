@@ -1,0 +1,1 @@
+.env\n.env.*\n*.log\n*.tmp\n.DS_Store\n.idea/\n.vscode/\n*~\n
